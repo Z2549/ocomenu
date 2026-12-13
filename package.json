@@ -1,7 +1,7 @@
 {
   "name": "ocomenu",
   "private": true,
-  "packageManager": "pnpm@12.28.0",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "lp:dev": "pnpm --filter ocomenu-lp dev",
     "lp:build": "pnpm --filter ocomenu-lp build"
