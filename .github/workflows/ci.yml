@@ -32,7 +32,7 @@ jobs:
       # pnpm 11 は node:sqlite を使うので Node 22 以上が要る
       - uses: actions/setup-node@v7
         with:
-          node-version: 26.14.0
+          node-version: 26.15.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter ocomenu-lp lint
