@@ -48,41 +48,43 @@ enum BuiltinItem: String, CaseIterable, Codable, Sendable {
         }
     }
 
-    /// 識別子でもショートカットでも見つからなかったときに探す項目名。日本語と英語しか持たない。
+    /// 識別子でもショートカットでも見つからなかったときに探す項目名。日本語・英語・中国語（簡体字・繁体字）を持つ。
     /// まず完全一致で探し、無ければ前方か後方の一致で探す。
     /// 「“名前”を圧縮」「Compress “名前”」のように名前が入るものを拾うため。
-    /// 完全一致を先にするのは、「コピー」が「“名前”のパス名をコピー」の後方に一致してしまうため
+    /// 完全一致を先にするのは、「コピー」が「“名前”のパス名をコピー」の後方に一致してしまうため。
+    /// 中国語は macOS の zh_CN・zh_TW・zh_HK の文言表（*.loctable）から拾ったもの。
+    /// 「複製」は zh_TW の「Duplicate」と zh_HK の「Copy」で意味が食い違うため、複製の側だけに置く
     var names: [String] {
         switch self {
-        case .open: return ["開く", "Open"]
-        case .openInNewTab: return ["新規タブで開く", "Open in New Tab"]
-        case .moveToTrash: return ["ゴミ箱に入れる", "Move to Trash"]
-        case .getInfo: return ["情報を見る", "Get Info"]
-        case .rename: return ["名称変更", "Rename"]
-        case .compress: return ["圧縮", "Compress"]
-        case .duplicate: return ["複製", "Duplicate"]
-        case .makeAlias: return ["エイリアスを作成", "Make Alias"]
-        case .quickLook: return ["クイックルック", "Quick Look"]
-        case .copy: return ["コピー", "Copy"]
-        case .copyPath: return ["のパス名をコピー", "as Pathname"]
-        case .share: return ["共有…", "Share…"]
+        case .open: return ["開く", "Open", "打开", "打開", "開啟"]
+        case .openInNewTab: return ["新規タブで開く", "Open in New Tab", "在新标签页中打开", "以新標籤頁打開", "在新分頁開啟"]
+        case .moveToTrash: return ["ゴミ箱に入れる", "Move to Trash", "移到废纸篓", "丟到垃圾桶", "移至垃圾桶"]
+        case .getInfo: return ["情報を見る", "Get Info", "显示简介", "取得資訊", "取得資料"]
+        case .rename: return ["名称変更", "Rename", "重新命名"]
+        case .compress: return ["圧縮", "Compress", "压缩", "壓縮"]
+        case .duplicate: return ["複製", "Duplicate", "复制", "製作副本"]
+        case .makeAlias: return ["エイリアスを作成", "Make Alias", "制作替身", "製作替身"]
+        case .quickLook: return ["クイックルック", "Quick Look", "快速查看"]
+        case .copy: return ["コピー", "Copy", "拷贝", "拷貝"]
+        case .copyPath: return ["のパス名をコピー", "as Pathname", "拷贝为路径名称", "為路徑名稱"]
+        case .share: return ["共有…", "Share…", "共享…", "共享⋯", "分享⋯", "分享…"]
         }
     }
 
     var label: String {
         switch self {
-        case .open: return L.t("開く", "Open")
-        case .openInNewTab: return L.t("新規タブで開く", "Open in New Tab")
-        case .moveToTrash: return L.t("ゴミ箱に入れる", "Move to Trash")
-        case .getInfo: return L.t("情報を見る", "Get Info")
-        case .rename: return L.t("名称変更", "Rename")
-        case .compress: return L.t("圧縮", "Compress")
-        case .duplicate: return L.t("複製", "Duplicate")
-        case .makeAlias: return L.t("エイリアスを作成", "Make Alias")
-        case .quickLook: return L.t("クイックルック", "Quick Look")
-        case .copy: return L.t("コピー", "Copy")
-        case .copyPath: return L.t("パス名をコピー", "Copy as Pathname")
-        case .share: return L.t("共有…", "Share…")
+        case .open: return L.t("開く", "Open", "打开")
+        case .openInNewTab: return L.t("新規タブで開く", "Open in New Tab", "在新标签页中打开")
+        case .moveToTrash: return L.t("ゴミ箱に入れる", "Move to Trash", "移到废纸篓")
+        case .getInfo: return L.t("情報を見る", "Get Info", "显示简介")
+        case .rename: return L.t("名称変更", "Rename", "重新命名")
+        case .compress: return L.t("圧縮", "Compress", "压缩")
+        case .duplicate: return L.t("複製", "Duplicate", "复制")
+        case .makeAlias: return L.t("エイリアスを作成", "Make Alias", "制作替身")
+        case .quickLook: return L.t("クイックルック", "Quick Look", "快速查看")
+        case .copy: return L.t("コピー", "Copy", "拷贝")
+        case .copyPath: return L.t("パス名をコピー", "Copy as Pathname", "拷贝路径名称")
+        case .share: return L.t("共有…", "Share…", "共享…")
         }
     }
 }

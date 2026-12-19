@@ -108,6 +108,27 @@ enum SelfTest {
                 MenuMatch.index(of: BuiltinItem.compress.names, in: ["Compress “fetch.py”"]) == 0,
                 "英語は前方で当てる")
             check(MenuMatch.index(of: BuiltinItem.getInfo.names, in: titles) == nil, "無ければ nil")
+            check(
+                MenuMatch.index(of: BuiltinItem.getInfo.names, in: ["显示简介"]) == 0,
+                "簡体字の中国語も完全一致で当てる")
+            check(
+                MenuMatch.index(of: BuiltinItem.openInNewTab.names, in: ["以新標籤頁打開"]) == 0,
+                "繁体字の中国語（zh_TW）も当てる")
+            check(
+                MenuMatch.index(of: BuiltinItem.openInNewTab.names, in: ["在新分頁開啟"]) == 0,
+                "繁体字の中国語（zh_HK）も当てる")
+            check(
+                MenuMatch.index(of: BuiltinItem.copyPath.names, in: ["将“a.txt”拷贝为路径名称"]) == 0,
+                "簡体字の「“名前”を圧縮」のような項目は後方で当てる")
+            check(
+                MenuMatch.index(of: BuiltinItem.copyPath.names, in: ["拷貝「a.txt」作為路徑名稱"]) == 0,
+                "繁体字のパス名の項目も後方で当てる")
+            check(
+                MenuMatch.index(of: BuiltinItem.share.names, in: ["分享⋯"]) == 0,
+                "中国語の「共有…」は省略記号が別字でも当てる")
+            let zh = ["拷贝", "将“a.txt”拷贝为路径名称"]
+            check(MenuMatch.index(of: BuiltinItem.copy.names, in: zh) == 0, "中国語でも完全一致を先に探す")
+            check(MenuMatch.index(of: BuiltinItem.copyPath.names, in: zh) == 1, "中国語のパス名の項目は後方で当てる")
         }
 
         // メニューバー全体から言語に依らずに探す
