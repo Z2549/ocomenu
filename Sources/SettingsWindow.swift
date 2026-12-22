@@ -97,11 +97,11 @@ private enum SheetHost {
 final class SettingsWindowController: NSWindowController {
     convenience init() {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 900, height: 680),
+            contentRect: NSRect(x: 0, y: 0, width: 900, height: 720),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false)
         window.title = L.settingsTitle
-        window.minSize = NSSize(width: 820, height: 580)
+        window.minSize = NSSize(width: 820, height: 620)
         window.isReleasedWhenClosed = false
         window.contentView = SettingsRootView(hostWindow: window)
         self.init(window: window)
@@ -114,11 +114,17 @@ final class SettingsWindowController: NSWindowController {
         window?.makeKeyAndOrderFront(nil)
         // 前台化可能被拒绝，窗口本身一定提到最前
         window?.orderFrontRegardless()
+        _ = Activation.check()
     }
 }
 
 @MainActor
 private final class SettingsRootView: NSView {
+    private let statusIcon = NSImageView()
+    private let statusTitleLabel = makeLabel("", font: .systemFont(ofSize: 13, weight: .semibold))
+    private let statusDetailLabel = makeCaption("")
+    private var statusTimer: Timer?
+
     init(hostWindow: NSWindow) {
         super.init(frame: .zero)
         let tabView = NSTabView()
@@ -141,16 +147,70 @@ private final class SettingsRootView: NSView {
         tabView.addTabViewItem(systemItem)
         tabView.addTabViewItem(generalItem)
 
+        statusIcon.translatesAutoresizingMaskIntoConstraints = false
+        statusIcon.imageScaling = .scaleProportionallyUpOrDown
+        statusIcon.widthAnchor.constraint(equalToConstant: 22).isActive = true
+        statusIcon.heightAnchor.constraint(equalToConstant: 22).isActive = true
+        statusTitleLabel.lineBreakMode = .byTruncatingTail
+        statusDetailLabel.lineBreakMode = .byTruncatingMiddle
+        statusTitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        statusDetailLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let texts = makeVStack([statusTitleLabel, statusDetailLabel], spacing: 2)
+        let checkButton = makeButton(L.activationCheck, target: self, action: #selector(checkPressed))
+        let refreshButton = makeButton(L.activationRefresh, target: self, action: #selector(refreshPressed))
+        let buttons = makeHStack([checkButton, refreshButton], spacing: 8)
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.init(1), for: .horizontal)
+        spacer.setContentCompressionResistancePriority(.init(1), for: .horizontal)
+        let bar = makeHStack([statusIcon, texts, spacer, buttons], spacing: 10)
+
+        addSubview(bar)
         addSubview(tabView)
         NSLayoutConstraint.activate([
-            tabView.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+            bar.topAnchor.constraint(equalTo: topAnchor, constant: 10),
+            bar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
+            bar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
+            tabView.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 10),
             tabView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
             tabView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             tabView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
         ])
+
+        updateStatus()
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(activationChanged), name: .activationChanged, object: nil)
+        let timer = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateStatus() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        statusTimer = timer
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    private func updateStatus() {
+        let status = Activation.status()
+        statusIcon.image = NSImage(systemSymbolName: status.symbolName, accessibilityDescription: nil)
+        statusIcon.contentTintColor = status.color
+        statusTitleLabel.stringValue = status.title
+        statusTitleLabel.textColor = status.color
+        statusDetailLabel.stringValue = status.detail
+        statusDetailLabel.toolTip = status.detail
+    }
+
+    @objc private func activationChanged() {
+        updateStatus()
+    }
+
+    @objc private func checkPressed() {
+        _ = Activation.check()
+        updateStatus()
+    }
+
+    @objc private func refreshPressed() {
+        _ = Activation.refresh()
+        updateStatus()
+    }
 }
 
 // MARK: - 菜单编辑

@@ -133,4 +133,6 @@ extension Notification.Name {
     static let settingsChanged = Notification.Name("ocomenu.settingsChanged")
     /// 导入布局后通知菜单列表刷新
     static let layoutsImported = Notification.Name("ocomenu.layoutsImported")
+    /// 生效状态变化时通知界面刷新
+    static let activationChanged = Notification.Name("ocomenu.activationChanged")
 }

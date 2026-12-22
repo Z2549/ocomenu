@@ -49,6 +49,20 @@ enum FinderBridge {
         NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first
     }
 
+    /// 最近一次与访达的自动化通信结果；nil 表示尚未确认
+    static var automationState: Bool?
+
+    private static func noteAutomationSuccess() {
+        automationState = true
+    }
+
+    private static func noteAutomationError(_ error: NSDictionary?) {
+        guard let error else { return }
+        if (error[NSAppleScript.errorNumber] as? Int) == -1743 {
+            automationState = false
+        }
+    }
+
     /// 辅助功能权限。没有时按需弹出系统设置引导
     @discardableResult
     static func ensureTrusted(prompt: Bool) -> Bool {
@@ -186,13 +200,36 @@ enum FinderBridge {
         return script
     }()
 
+    /// 探测是否可以控制访达（自动化权限）。需要时由系统弹出授权提示
+    private static let probeScript: NSAppleScript? = {
+        let script = NSAppleScript(source: "tell application \"Finder\" to get name of startup disk")
+        script?.compileAndReturnError(nil)
+        return script
+    }()
+
+    @discardableResult
+    static func probeAutomation() -> Bool {
+        var error: NSDictionary?
+        guard let result = probeScript?.executeAndReturnError(&error), error == nil,
+            !(result.stringValue ?? "").isEmpty
+        else {
+            log.error("automation probe failed: \(String(describing: error), privacy: .public)")
+            automationState = false
+            return false
+        }
+        noteAutomationSuccess()
+        return true
+    }
+
     /// Finder 中选中项目的路径（去掉末尾 /）。首次连接 Finder 约 100ms，启动时 warmUp 预热
     static func selection() -> [String] {
         var error: NSDictionary?
         guard let result = selectionScript?.executeAndReturnError(&error), error == nil else {
             log.error("selection failed: \(String(describing: error), privacy: .public)")
+            noteAutomationError(error)
             return []
         }
+        noteAutomationSuccess()
         return (result.stringValue ?? "")
             .split(separator: "\n")
             .map { $0.count > 1 && $0.hasSuffix("/") ? String($0.dropLast()) : String($0) }
@@ -203,8 +240,10 @@ enum FinderBridge {
         var error: NSDictionary?
         guard let result = folderScript?.executeAndReturnError(&error), error == nil else {
             log.error("front window folder failed: \(String(describing: error), privacy: .public)")
+            noteAutomationError(error)
             return nil
         }
+        noteAutomationSuccess()
         let raw = (result.stringValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !raw.isEmpty else { return nil }
         return raw.count > 1 && raw.hasSuffix("/") ? String(raw.dropLast()) : raw

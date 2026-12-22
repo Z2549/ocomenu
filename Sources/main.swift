@@ -83,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self?.trustTimer = nil
                 FinderBridge.warmUp()
                 self?.buildMenu()
+                NotificationCenter.default.post(name: .activationChanged, object: nil)
             }
         }
         RunLoop.main.add(timer, forMode: .common)
@@ -93,15 +94,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func buildMenu() {
         menu.removeAllItems()
+        let status = Activation.status()
 
-        if !Interceptor.shared.isRunning {
+        // 生效状态一行，直接说明当前是否能接管右键
+        let statusRow = NSMenuItem(
+            title: "\(L.activationStatus)：\(status.title)", action: nil, keyEquivalent: "")
+        statusRow.image = NSImage(systemSymbolName: status.symbolName, accessibilityDescription: nil)
+        statusRow.toolTip = status.detail
+        statusRow.isEnabled = false
+        menu.addItem(statusRow)
+
+        let check = NSMenuItem(title: L.activationCheck, action: #selector(checkActivation), keyEquivalent: "")
+        check.target = self
+        check.toolTip = status.detail
+        menu.addItem(check)
+
+        let refresh = NSMenuItem(title: L.activationRefresh, action: #selector(refreshActivation), keyEquivalent: "")
+        refresh.target = self
+        refresh.toolTip = status.detail
+        menu.addItem(refresh)
+
+        if !status.trusted {
             let warning = NSMenuItem(
                 title: L.needsAccessibility, action: #selector(openAccessibilitySettings), keyEquivalent: "")
             warning.target = self
             warning.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
             menu.addItem(warning)
-            menu.addItem(.separator())
         }
+        menu.addItem(.separator())
 
         let enabled = NSMenuItem(title: L.enabled, action: #selector(toggleEnabled), keyEquivalent: "")
         enabled.target = self
@@ -114,9 +134,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(settings)
         menu.addItem(withTitle: L.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
-        // 切っている間は絵を薄くして、効いていないことが見て分かるようにする
-        statusItem.button?.appearsDisabled = !Settings.isEnabled
+        // 切っている間は絵を薄くし、効いていないときは警告の絵にして見て分かるようにする
+        if let button = statusItem.button {
+            if status.isEffective || !status.enabled {
+                button.image = StatusIcon.image()
+            } else {
+                button.image = NSImage(
+                    systemSymbolName: "exclamationmark.triangle.fill",
+                    accessibilityDescription: L.activationStatus)
+            }
+            button.appearsDisabled = !status.enabled
+            button.toolTip = "\(L.activationStatus)：\(status.title)\n\(status.detail)"
+        }
         statusItem.isVisible = Settings.showsMenuBarIcon
+    }
+
+    @objc private func checkActivation() {
+        let status = Activation.check()
+        buildMenu()
+        if !status.isEffective { settingsWindow.show() }
+    }
+
+    @objc private func refreshActivation() {
+        let status = Activation.refresh()
+        buildMenu()
+        if !status.isEffective { settingsWindow.show() }
     }
 
     /// もう一度開かれたら設定画面を出す。アイコンを隠しているときや、ノッチの裏に隠れて見えないときの入口

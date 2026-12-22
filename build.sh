@@ -80,7 +80,7 @@ swiftc \
   -o "$APP/Contents/MacOS/Ocomenu" \
   Sources/Localization.swift Sources/MenuModel.swift Sources/Settings.swift \
   Sources/FinderBridge.swift Sources/Interceptor.swift Sources/ContextMenu.swift \
-  Sources/Actions.swift Sources/SystemIntegration.swift Sources/SelfTest.swift Sources/Updater.swift \
+  Sources/Actions.swift Sources/SystemIntegration.swift Sources/Activation.swift Sources/SelfTest.swift Sources/Updater.swift \
   Sources/StatusIcon.swift Sources/SettingsWindow.swift Sources/main.swift
 
 # アプリ本体のアイコン。元絵があれば .icns を組み立てる。

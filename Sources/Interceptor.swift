@@ -24,6 +24,7 @@ final class Interceptor {
     var onMenuRequest: ((MenuRequest) -> Void)?
 
     private var tap: CFMachPort?
+    private var source: CFRunLoopSource?
 
     /// 改成普通点击交给 Finder 的按下；配对的松开也改写后再出菜单
     private var converted: MenuRequest?
@@ -56,7 +57,21 @@ final class Interceptor {
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
         self.tap = tap
+        self.source = source
         return true
+    }
+
+    /// 拆掉当前的事件监听，供“重新刷新”重建
+    func stop() {
+        if let tap {
+            CGEvent.tapEnable(tap: tap, enable: false)
+            if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }
+            CFMachPortInvalidate(tap)
+        }
+        tap = nil
+        source = nil
+        converted = nil
+        menuIsOpen = false
     }
 
     /// 光标下的元素是否属于自己（菜单 / 设置窗口）

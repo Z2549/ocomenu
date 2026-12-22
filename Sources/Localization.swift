@@ -50,6 +50,65 @@ enum L {
     static var settings: String { t("設定…", "Settings…", "设置…") }
     static var quit: String { t("Ocomenuを終了", "Quit Ocomenu", "退出 Ocomenu") }
 
+    // 生效检测
+    static var activationStatus: String { t("有効状態", "Status", "生效状态") }
+    static var activationEffective: String { t("有効", "Active", "已生效") }
+    static var activationEffectiveHint: String {
+        t(
+            "右クリックメニューの引き継ぎは準備できています。",
+            "Right-click menu takeover is ready.",
+            "右键菜单接管已就绪，可在访达中正常使用。"
+        )
+    }
+    static var activationPaused: String { t("一時停止中", "Paused", "已暂停") }
+    static var activationPausedHint: String {
+        t(
+            "全体スイッチがオフです。「再読み込み」を押すか「有効」にチェックを入れると再び有効になります。",
+            "The master switch is off. Turn on “Enabled” or click “Refresh” to reactivate.",
+            "总开关已关闭；勾选“启用”或点击“重新刷新”即可重新生效。"
+        )
+    }
+    static var activationNoAccessibility: String {
+        t("無効：アクセシビリティ権限がありません", "Inactive: Accessibility permission missing", "未生效：未授予辅助功能权限")
+    }
+    static var activationNoAccessibilityHint: String {
+        t(
+            "「システム設定 → プライバシーとセキュリティ → アクセシビリティ」でOcomenuをオンにしてから「再読み込み」を押してください。",
+            "Enable Ocomenu in System Settings → Privacy & Security → Accessibility, then click “Refresh”.",
+            "请在“系统设置 → 隐私与安全性 → 辅助功能”中打开 Ocomenu，然后点击“重新刷新”。"
+        )
+    }
+    static var activationNoFinder: String { t("無効：Finderが起動していません", "Inactive: Finder is not running", "未生效：访达未运行") }
+    static var activationNoFinderHint: String {
+        t(
+            "Finderのウインドウを開いてから「再読み込み」を押してください。",
+            "Open a Finder window, then click “Refresh”.",
+            "请先打开访达窗口，然后点击“重新刷新”。"
+        )
+    }
+    static var activationNoTap: String {
+        t("無効：右クリック監視が開始されていません", "Inactive: right-click monitor not running", "未生效：右键监听未启动")
+    }
+    static var activationNoTapHint: String {
+        t(
+            "「再読み込み」を押して右クリック監視をやり直してください。",
+            "Click “Refresh” to reinstall the right-click monitor.",
+            "请点击“重新刷新”重新安装右键监听。"
+        )
+    }
+    static var activationNoAutomation: String {
+        t("一部のみ有効：Finderの操作が許可されていません", "Partially active: Finder control not allowed", "部分生效：未授权控制访达")
+    }
+    static var activationNoAutomationHint: String {
+        t(
+            "「システム設定 → プライバシーとセキュリティ → オートメーション」でOcomenuにFinderの操作を許可し、「再読み込み」を押してください。",
+            "Allow Ocomenu to control Finder in System Settings → Privacy & Security → Automation, then click “Refresh”.",
+            "请在“系统设置 → 隐私与安全性 → 自动化”中允许 Ocomenu 控制“访达”，然后点击“重新刷新”。"
+        )
+    }
+    static var activationCheck: String { t("再検出", "Check Again", "重新检测") }
+    static var activationRefresh: String { t("再読み込み", "Refresh", "重新刷新") }
+
     // 設定画面
     static var settingsTitle: String { t("Ocomenu設定", "Ocomenu Settings", "Ocomenu 设置") }
     static var menuTab: String { t("メニュー", "Menu", "菜单") }
