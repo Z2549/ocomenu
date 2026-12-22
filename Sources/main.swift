@@ -37,9 +37,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         buildMenu()
 
-        Interceptor.shared.onMenuRequest = { location, window in
-            ContextMenu.shared.show(at: location, window: window)
+        Interceptor.shared.onMenuRequest = { request in
+            ContextMenu.shared.show(request)
         }
+        Actions.cleanupTemporaryScripts()
         startWhenTrusted()
 
         NotificationCenter.default.addObserver(

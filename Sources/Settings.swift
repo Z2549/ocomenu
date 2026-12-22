@@ -64,25 +64,47 @@ enum Settings {
 
     // MARK: - メニューの並び
 
-    /// 保存が無いか読めなければ既定の並び。読むたびに normalized を通し、後から増えた標準の項目を足す。
-    /// 作り直したり足したりしたら、その場で保存する。行の id は作るたびに変わるので、
-    /// 保存しないとメニューを出したときと選ばれたときで id が食い違い、選んでも何も起きない
-    static var layout: [MenuEntry] {
+    private static let layoutsKey = "menuLayoutsV2"
+
+    /// 三个场景各自的布局。读出来时修正旧数据并补上新增的标准项；旧版本的单一列表会迁移到“文件与文件夹”
+    static var layouts: MenuLayoutSet {
         get {
-            let saved = UserDefaults.standard.data(forKey: layoutKey)
-                .flatMap { try? JSONDecoder().decode([MenuEntry].self, from: $0) }
-            let result = saved.map(MenuLayout.normalized) ?? MenuLayout.defaults
-            if result != saved, let data = try? JSONEncoder().encode(result) {
-                UserDefaults.standard.set(data, forKey: layoutKey)
+            if let data = UserDefaults.standard.data(forKey: layoutsKey),
+                let saved = try? JSONDecoder().decode(MenuLayoutSet.self, from: data)
+            {
+                let result = saved.normalized()
+                if result != saved, let encoded = try? JSONEncoder().encode(result) {
+                    UserDefaults.standard.set(encoded, forKey: layoutsKey)
+                }
+                return result
+            }
+            var result = MenuLayoutSet.defaults
+            if let legacy = UserDefaults.standard.data(forKey: layoutKey)
+                .flatMap({ try? JSONDecoder().decode([MenuEntry].self, from: $0) })
+            {
+                result.item = MenuLayout.normalized(legacy, context: .item)
+            }
+            if let data = try? JSONEncoder().encode(result) {
+                UserDefaults.standard.set(data, forKey: layoutsKey)
             }
             return result
         }
         set {
             if let data = try? JSONEncoder().encode(newValue) {
-                UserDefaults.standard.set(data, forKey: layoutKey)
+                UserDefaults.standard.set(data, forKey: layoutsKey)
             }
             NotificationCenter.default.post(name: .settingsChanged, object: nil)
         }
+    }
+
+    static func layout(for context: MenuContext) -> [MenuEntry] {
+        layouts[context]
+    }
+
+    static func setLayout(_ entries: [MenuEntry], for context: MenuContext) {
+        var all = layouts
+        all[context] = entries
+        layouts = all
     }
 
     // MARK: - ログイン時の起動
@@ -109,4 +131,6 @@ enum Settings {
 
 extension Notification.Name {
     static let settingsChanged = Notification.Name("ocomenu.settingsChanged")
+    /// 导入布局后通知菜单列表刷新
+    static let layoutsImported = Notification.Name("ocomenu.layoutsImported")
 }

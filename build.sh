@@ -23,8 +23,20 @@ if ! security find-identity -v -p codesigning | grep -q "$SIGN_IDENTITY"; then
     echo "エラー: 証明書「${SIGN_IDENTITY}」が見つかりません。暫定署名のままでは配れません" >&2
     exit 1
   fi
-  echo "警告: 証明書「${SIGN_IDENTITY}」が見つかりません。暫定署名にします（許可が外れます）" >&2
-  SIGN_IDENTITY="-"
+  # 手元にコード署名用の証明書があれば、暫定署名より優先して使う。
+  # 同じ証明書で署名し続ける限り、アクセシビリティの許可がビルドごとに外れない
+  LOCAL_IDENTITY="$(
+    security find-identity -v -p codesigning 2>/dev/null |
+      sed -n 's/^[[:space:]]*[0-9][0-9]*) [0-9A-F]* "\(.*\)"$/\1/p' |
+      head -n 1
+  )"
+  if [ -n "$LOCAL_IDENTITY" ]; then
+    echo "情報: 証明書「${SIGN_IDENTITY}」が見つかりません。「${LOCAL_IDENTITY}」で署名します" >&2
+    SIGN_IDENTITY="$LOCAL_IDENTITY"
+  else
+    echo "警告: 証明書「${SIGN_IDENTITY}」が見つかりません。暫定署名にします（許可が外れます）" >&2
+    SIGN_IDENTITY="-"
+  fi
 fi
 
 # 自動更新に Sparkle を使う。framework は大きいのでリポジトリに置かず、
@@ -61,7 +73,6 @@ swiftc \
   -O \
   -F Vendor \
   -framework AppKit \
-  -framework SwiftUI \
   -framework ApplicationServices \
   -framework ServiceManagement \
   -framework Sparkle \
@@ -69,7 +80,7 @@ swiftc \
   -o "$APP/Contents/MacOS/Ocomenu" \
   Sources/Localization.swift Sources/MenuModel.swift Sources/Settings.swift \
   Sources/FinderBridge.swift Sources/Interceptor.swift Sources/ContextMenu.swift \
-  Sources/Actions.swift Sources/SelfTest.swift Sources/Updater.swift \
+  Sources/Actions.swift Sources/SystemIntegration.swift Sources/SelfTest.swift Sources/Updater.swift \
   Sources/StatusIcon.swift Sources/SettingsWindow.swift Sources/main.swift
 
 # アプリ本体のアイコン。元絵があれば .icns を組み立てる。
